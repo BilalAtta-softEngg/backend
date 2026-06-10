@@ -1,4 +1,6 @@
 const StripeBilling = require("../models/stripe");
+const Inventory = require("../models/inventory");
+const Product = require("../models/product");
 
 const PLAN_LIMITS = {
   STARTER: {
@@ -23,7 +25,31 @@ const PLAN_LIMITS = {
 
 const getPlanLimits = (plan) => PLAN_LIMITS[plan] || PLAN_LIMITS.STARTER;
 
-const getShopFromRequest = (req) => req.query.shop || req.body.shop;
+const getShopFromRequest = async (req) => {
+  const requestShop = req.query.shop || req.body.shop;
+
+  if (requestShop) {
+    return requestShop;
+  }
+
+  const resourceId = req.params?.id;
+
+  if (!resourceId) {
+    return null;
+  }
+
+  if (req.baseUrl === "/api/inventory") {
+    const inventory = await Inventory.findById(resourceId).select("shop");
+    return inventory?.shop || null;
+  }
+
+  if (req.baseUrl === "/api/products") {
+    const product = await Product.findById(resourceId).select("shop");
+    return product?.shop || null;
+  }
+
+  return null;
+};
 
 const getBillingForShop = async (shop) => {
   if (!shop) {
@@ -54,7 +80,7 @@ const getPlanLimitsForShop = async (shop) => {
 
 const checkBilling = async (req, res, next) => {
   try {
-    const shop = getShopFromRequest(req);
+    const shop = await getShopFromRequest(req);
 
     if (!shop) {
       return res.status(400).json({ message: "shop is required" });

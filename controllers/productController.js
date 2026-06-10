@@ -36,7 +36,7 @@ const updateProduct = async (req, res) => {
       },
       status: "PENDING",
     });
-
+console.log("Product updated locally, queued for Shopify sync:", product);
     return res.json({
       message: "Product updated locally. Shopify will update by cron.",
       product,

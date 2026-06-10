@@ -4,7 +4,7 @@ const Setting = require("../models/setting");
 
 const getInventory = async (req, res) => {
   try {
-    const shop = req.shop || req.query.shop;
+    const shop = req.shop || req.query.shop || req.body.shop;
 
     if (!shop) {
       return res.status(400).json({ message: "shop is required" });
@@ -26,7 +26,7 @@ const updateInventory = async (req, res) => {
   try {
     const { id } = req.params;
     const { quantity } = req.body;
-    const shop = req.shop || req.query.shop;
+    const shop = req.shop || req.query.shop || req.body.shop;
 
     if (!shop) {
       return res.status(400).json({ message: "shop is required" });
@@ -92,7 +92,7 @@ const updateInventory = async (req, res) => {
 
 const getLowStockInventory = async (req, res) => {
  try {
-    const shop = req.shop || req.query.shop;
+    const shop = req.shop || req.query.shop || req.body.shop;
 
     if (!shop) {
       return res.status(400).json({ message: "shop is required" });
